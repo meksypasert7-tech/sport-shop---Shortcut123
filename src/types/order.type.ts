@@ -198,7 +198,13 @@ export function getPaymentDisplayLabel(
   if (isPaymentComplete(orderLike)) return lo.order.paymentComplete;
 
   const normalized = status?.toLowerCase().trim();
-  if (!normalized || normalized === 'pending' || normalized === 'unpaid' || normalized === 'waiting') {
+  if (
+    !normalized ||
+    normalized === 'pending' ||
+    normalized === 'unpaid' ||
+    normalized === 'waiting' ||
+    normalized === 'awaiting_payment'
+  ) {
     return lo.order.awaitingPayment;
   }
   if (normalized === 'rejected' || normalized === 'failed') return lo.order.paymentFailed;

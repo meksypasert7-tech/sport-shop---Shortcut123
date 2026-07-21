@@ -4,6 +4,8 @@ import { useSyncExternalStore } from 'react';
 import { store } from '@/redux/store';
 import type { CartItem } from '@/redux/slices/cartSlice';
 
+const EMPTY_CART: CartItem[] = [];
+
 function subscribe(onStoreChange: () => void) {
   return store.subscribe(onStoreChange);
 }
@@ -18,7 +20,7 @@ function getCartCount(): number {
 
 /** Cart items from Redux; hydration snapshot is always [] before localStorage rehydration. */
 export function useCartItems(): CartItem[] {
-  return useSyncExternalStore(subscribe, getCartItems, () => []);
+  return useSyncExternalStore(subscribe, getCartItems, () => EMPTY_CART);
 }
 
 /** Cart count from Redux; hydration snapshot is always 0 to match SSR before localStorage rehydration. */
