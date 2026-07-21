@@ -122,4 +122,69 @@ export const orderService = {
       throw new Error(getApiErrorMessage(err, 'Failed to upload payment receipt'));
     }
   },
+
+  /** POST /orders/:orderId/payment/qr — generate PhaJay QR (stores txn on order) */
+  generatePaymentQr: async (
+    orderId: number,
+    bank?: string,
+  ): Promise<{
+    orderId: number;
+    amount: number;
+    transactionId: string;
+    qrCode: string;
+    qrImageUrl?: string;
+    deepLink?: string;
+    paymentStatus: string;
+  }> => {
+    try {
+      const { data } = await api.post<{
+        success: boolean;
+        message?: string;
+        data: {
+          orderId: number;
+          amount: number;
+          transactionId: string;
+          qrCode: string;
+          qrImageUrl?: string;
+          deepLink?: string;
+          paymentStatus: string;
+        };
+      }>(`/orders/${orderId}/payment/qr`, bank ? { bank } : {});
+      assertSuccess(data, 'Failed to generate payment QR');
+      return data.data;
+    } catch (err) {
+      if (axios.isAxiosError(err) && err.response?.status === 429) {
+        throw new Error(
+          (err.response.data as { message?: string })?.message ||
+            'TOO_MANY_REQUESTS',
+        );
+      }
+      throw new Error(getApiErrorMessage(err, 'Failed to generate payment QR'));
+    }
+  },
+
+  /** GET /orders/:orderId/payment/status — poll until verified */
+  getPaymentStatus: async (
+    orderId: number,
+  ): Promise<{
+    orderId: number;
+    paymentStatus: string | null;
+    transactionId: string | null;
+  }> => {
+    try {
+      const { data } = await api.get<{
+        success: boolean;
+        message?: string;
+        data: {
+          orderId: number;
+          paymentStatus: string | null;
+          transactionId: string | null;
+        };
+      }>(`/orders/${orderId}/payment/status`);
+      assertSuccess(data, 'Failed to get payment status');
+      return data.data;
+    } catch (err) {
+      throw new Error(getApiErrorMessage(err, 'Failed to get payment status'));
+    }
+  },
 };

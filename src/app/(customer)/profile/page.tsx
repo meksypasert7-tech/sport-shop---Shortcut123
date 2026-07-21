@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { User, MapPin, Package, KeyRound, LogOut } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAppDispatch } from '@/hooks/useAppDispatch';
+import { useMounted } from '@/hooks/useCartCount';
 import { useCustomerSession } from '@/hooks/useCustomerSession';
 import { logoutCustomer } from '@/redux/slices/authSlice';
 import { authService } from '@/services/auth.api';
@@ -31,6 +32,7 @@ const Detail = ({ label, value }: { label: string; value: string }) => (
 
 export default function ProfilePage() {
   const session = useCustomerSession();
+  const mounted = useMounted();
   const dispatch = useAppDispatch();
   const router = useRouter();
   const [orders, setOrders] = useState<Order[]>([]);
@@ -41,6 +43,7 @@ export default function ProfilePage() {
   const [cancellingId, setCancellingId] = useState<number | null>(null);
 
   useEffect(() => {
+    if (!mounted) return;
     if (!session) {
       router.push('/login');
       return;
@@ -82,7 +85,15 @@ export default function ProfilePage() {
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('focus', refreshOrders);
     };
-  }, [session, router]);
+  }, [mounted, session, router]);
+
+  if (!mounted) {
+    return (
+      <CustomerLayout>
+        <div className="py-20 text-center text-muted-foreground">{lo.common.loading}</div>
+      </CustomerLayout>
+    );
+  }
 
   if (!session) return null;
 

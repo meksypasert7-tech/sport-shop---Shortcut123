@@ -13,14 +13,13 @@ import { useCustomerSession } from '@/hooks/useCustomerSession';
 import { clearCart } from '@/redux/slices/cartSlice';
 import { CustomerLayout } from '@/components/layouts/CustomerLayout';
 import { OrderStatusBadge } from '@/components/order/OrderStatusBadge';
-import { PaymentQrImage } from '@/components/order/PaymentQrImage';
+import { CheckoutPhajayQr } from '@/components/order/CheckoutPhajayQr';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { orderService } from '@/services/order.api';
 import { productService } from '@/services/product.api';
 import { getDisplayName } from '@/types/auth.type';
 import {
   canCancelOrder,
-  canUploadPaymentReceipt,
   getPaymentDisplayLabel,
   isOrderAwaitingPayment,
   isOrderCancelled,
@@ -58,22 +57,23 @@ export default function CheckoutPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [fetchFailed, setFetchFailed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [loadedPayOrderId, setLoadedPayOrderId] = useState<string | null>(null);
   const [placedOrder, setPlacedOrder] = useState<Order | null>(null);
-  const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [cancelling, setCancelling] = useState(false);
 
   const loadingProducts = cart.length > 0 && products.length === 0 && !fetchFailed;
 
   useEffect(() => {
+    // Wait until Redux rehydrates from localStorage — otherwise session is null
+    // and we bounce logged-in users to /login before they can place an order.
+    if (!mounted) return;
     if (!session) {
       const redirect = payOrderId
         ? `/checkout?orderId=${payOrderId}`
         : '/checkout';
       router.push(`/login?redirect=${encodeURIComponent(redirect)}`);
     }
-  }, [session, router, payOrderId]);
+  }, [mounted, session, router, payOrderId]);
 
   useEffect(() => {
     if (!session || !payOrderId) return;
@@ -216,28 +216,19 @@ export default function CheckoutPage() {
     }
   };
 
-  const handleUploadReceipt = async () => {
-    if (!placedOrder || !receiptFile) {
-      toast.error(lo.checkout.selectReceipt);
-      return;
-    }
-
-    setUploading(true);
+  const handleRealtimePaid = async () => {
+    if (!placedOrder) return;
     try {
-      const result = await orderService.uploadPayment(placedOrder.order_id, receiptFile);
       const refreshed = await orderService.getById(placedOrder.order_id);
+      setPlacedOrder(refreshed);
+    } catch {
       setPlacedOrder({
-        ...refreshed,
-        payment_status: result.paymentStatus ?? refreshed.payment_status ?? 'submitted',
+        ...placedOrder,
+        payment_status: 'verified',
+        shipping_status: 'processing',
       });
-      setReceiptFile(null);
-      toast.success(lo.checkout.paymentUploaded);
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : lo.toast.failedUploadReceipt;
-      toast.error(message);
-    } finally {
-      setUploading(false);
     }
+    toast.success(lo.checkout.paymentSuccess);
   };
 
   const handleCancelOrder = async () => {
@@ -258,6 +249,14 @@ export default function CheckoutPage() {
     }
   };
 
+  if (!mounted) {
+    return (
+      <CustomerLayout>
+        <div className="py-20 text-center text-muted-foreground">{lo.checkout.loading}</div>
+      </CustomerLayout>
+    );
+  }
+
   if (!session) return null;
 
   const paymentOrder =
@@ -266,7 +265,7 @@ export default function CheckoutPage() {
       : null;
   const loadingPayOrder = !!payOrderId && loadedPayOrderId !== payOrderId && !paymentOrder;
 
-  if (!mounted || loadingProducts || loadingPayOrder) {
+  if (loadingProducts || loadingPayOrder) {
     return (
       <CustomerLayout>
         <div className="py-20 text-center text-muted-foreground">{lo.checkout.loading}</div>
@@ -300,7 +299,6 @@ export default function CheckoutPage() {
     const orderCancelled = isOrderCancelled(paymentOrder);
     const awaitingPayment = isOrderAwaitingPayment(paymentOrder);
     const paymentComplete = isPaymentComplete(paymentOrder);
-    const canUpload = canUploadPaymentReceipt(paymentOrder);
     const showCancel = canCancelOrder(paymentOrder);
 
     return (
@@ -354,9 +352,10 @@ export default function CheckoutPage() {
                   </p>
                 </div>
 
-                <PaymentQrImage
-                  src={paymentOrder.payment_image?.toString() ?? null}
-                  alt={lo.checkout.qrAlt}
+                <CheckoutPhajayQr
+                  amount={orderTotal}
+                  orderId={paymentOrder.order_id}
+                  onPaid={handleRealtimePaid}
                 />
 
                 <div className="rounded border border-border bg-secondary/50 p-4 text-center text-sm">
@@ -366,34 +365,12 @@ export default function CheckoutPage() {
                   </p>
                 </div>
 
-                {canUpload && (
-                  <label className="block">
-                    <span className="text-xs font-bold uppercase tracking-widest">{lo.checkout.uploadReceipt}</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => setReceiptFile(e.target.files?.[0] ?? null)}
-                      className="mt-1 w-full border border-border bg-background px-3 py-2 file:mr-3 file:border-0 file:bg-secondary file:px-3 file:py-1 file:text-xs file:font-bold file:uppercase"
-                    />
-                  </label>
-                )}
-
                 <div className="flex flex-col gap-3 sm:flex-row">
-                  {canUpload && (
-                    <button
-                      type="button"
-                      onClick={() => void handleUploadReceipt()}
-                      disabled={uploading || !receiptFile}
-                      className="flex-1 bg-primary py-3 font-bold uppercase tracking-wider text-primary-foreground hover:bg-accent-brand disabled:opacity-50"
-                    >
-                      {uploading ? lo.checkout.uploading : lo.checkout.confirmPayment}
-                    </button>
-                  )}
                   {showCancel && (
                     <button
                       type="button"
                       onClick={() => void handleCancelOrder()}
-                      disabled={cancelling || uploading}
+                      disabled={cancelling}
                       className="flex-1 border border-destructive py-3 font-bold uppercase tracking-wider text-destructive hover:bg-destructive hover:text-destructive-foreground disabled:opacity-50"
                     >
                       {cancelling ? lo.checkout.cancelling : lo.checkout.cancelOrder}
