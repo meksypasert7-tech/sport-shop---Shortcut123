@@ -19,7 +19,7 @@ export function normalizeProductImage(image: unknown): string | undefined {
 
   if (typeof image === 'object') {
     const record = image as Record<string, unknown>;
-    for (const key of ['filename', 'path', 'url', 'pro_image', 'brand_logo', 'name']) {
+    for (const key of ['filename', 'path', 'url', 'pro_image', 'brand_logo', 'cate_image', 'name']) {
       const value = record[key];
       if (typeof value === 'string' && value.trim()) {
         return value.trim();
@@ -30,7 +30,7 @@ export function normalizeProductImage(image: unknown): string | undefined {
   return undefined;
 }
 
-function buildAssetPath(normalized: string, folder: 'products' | 'brands'): string {
+function buildAssetPath(normalized: string, folder: 'products' | 'brands' | 'categories'): string {
   if (normalized.startsWith('/')) return normalized;
   if (normalized.startsWith('images/')) return `/${normalized}`;
   if (normalized.includes('/')) return `/${normalized}`;
@@ -43,7 +43,7 @@ function buildAssetPath(normalized: string, folder: 'products' | 'brands'): stri
  */
 export function getProductImageUrl(
   image?: unknown,
-  folder: 'products' | 'brands' = 'products',
+  folder: 'products' | 'brands' | 'categories' = 'products',
 ): string | null {
   const normalized = normalizeProductImage(image);
   if (!normalized) return null;
@@ -57,6 +57,10 @@ export function getProductImageUrl(
 
 export function getBrandImageUrl(image?: unknown): string | null {
   return getProductImageUrl(image, 'brands');
+}
+
+export function getCategoryImageUrl(image?: unknown): string | null {
+  return getProductImageUrl(image, 'categories');
 }
 
 export function getPaymentImageUrl(image?: unknown): string | null {

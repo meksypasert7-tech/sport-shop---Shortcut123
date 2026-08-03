@@ -9,7 +9,7 @@ import type { Brand } from '@/types/brand.type';
 import type { Category } from '@/types/category.type';
 import { getCategoryHref, getCategoryLabel } from '@/types/category.type';
 import type { Product } from '@/types/product.type';
-import { getBrandImageUrl } from '@/utils/getProductImageUrl';
+import { getBrandImageUrl, getCategoryImageUrl } from '@/utils/getProductImageUrl';
 import { lo } from '@/lib/lao';
 
 function parsePrice(price?: string) {
@@ -140,17 +140,32 @@ export function HomePageClient({ categories, products }: HomePageClientProps) {
               if (!href) return null;
 
               const label = getCategoryLabel(c);
+              const imageUrl = getCategoryImageUrl(c.cate_image);
 
               return (
                 <Link
                   key={c.cate_id}
                   href={href}
-                  className="group relative aspect-square bg-linear-to-br from-secondary to-muted border border-border flex flex-col items-center justify-center hover:border-accent-brand hover:shadow-bold transition-all"
+                  className="group relative aspect-square overflow-hidden bg-linear-to-br from-secondary to-muted border border-border flex flex-col items-center justify-center hover:border-accent-brand hover:shadow-bold transition-all"
                 >
-                  <span className="font-display text-6xl opacity-30 group-hover:scale-110 transition-transform">
-                    {label.charAt(0)}
-                  </span>
-                  <span className="mt-3 px-2 text-center font-display text-xl tracking-wider">
+                  {imageUrl ? (
+                    <Image
+                      src={imageUrl}
+                      alt={label}
+                      fill
+                      sizes="(max-width: 768px) 50vw, 25vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-110"
+                    />
+                  ) : (
+                    <span className="font-display text-6xl opacity-30 group-hover:scale-110 transition-transform">
+                      {label.charAt(0)}
+                    </span>
+                  )}
+                  <span
+                    className={`relative z-10 mt-3 px-2 text-center font-display text-xl tracking-wider ${
+                      imageUrl ? 'bg-background/80 px-3 py-1' : ''
+                    }`}
+                  >
                     {label}
                   </span>
                 </Link>
