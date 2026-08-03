@@ -297,7 +297,7 @@ export const lo = {
   product: {
     notFound: 'ບໍ່ພົບສິນຄ້າ',
     loading: 'ກຳລັງໂຫຼດສິນຄ້າ…',
-    inStock: (n: number) => `ມີສະຕ໋ອກ (${n} ຊິ້ນ)`,
+    inStock: (n: number, unit = 'ຊິ້ນ') => `ມີສະຕ໋ອກ (${n} ${unit})`,
     outOfStock: 'ສິນຄ້າໝົດ',
     size: 'ຂະໜາດ',
     color: 'ສີ',
@@ -311,7 +311,7 @@ export const lo = {
     selectColor: 'ກະລຸນາເລືອກສີ',
     addedToCart: 'ເພີ່ມໃສ່ກະຕ່າແລ້ວ',
     outOfStockBadge: 'ສິນຄ້າໝົດ',
-    inStockShort: (n: number) => `${n} ຊິ້ນ`,
+    inStockShort: (n: number, unit = 'ຊິ້ນ') => `${n} ${unit}`,
     viewProduct: 'ເບິ່ງສິນຄ້າ',
     editProduct: 'ແກ້ໄຂສິນຄ້າ',
     addProduct: 'ເພີ່ມສິນຄ້າ',

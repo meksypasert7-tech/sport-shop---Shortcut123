@@ -11,6 +11,7 @@ import { formatCurrency } from '@/utils/formatCurrency';
 import { getProductImageUrl } from '@/utils/getProductImageUrl';
 import type { Product } from '@/types/product.type';
 import Image from 'next/image';
+import { getProductUnit } from '@/constants/productOptions';
 import { lo } from '@/lib/lao';
 const PER_PAGE = 10;
 
@@ -188,7 +189,9 @@ export default function ProductTable({ onEdit }: ProductTableProps) {
                       <td className="p-3 text-right font-bold">
                         {formatCurrency(parsePrice(p.pro_price))}
                       </td>
-                      <td className="p-3 text-right">{p.pro_qty}</td>
+                      <td className="p-3 text-right">
+                        {p.pro_qty} {getProductUnit(p.category?.cate_name)}
+                      </td>
                       <td className="p-3 text-center">
                         <span
                           className={`px-2 py-0.5 text-xs ${inStock ? 'bg-green-100 text-green-700' : 'bg-secondary'}`}

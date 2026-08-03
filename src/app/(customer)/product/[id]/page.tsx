@@ -13,7 +13,7 @@ import { CustomerLayout } from '@/components/layouts/CustomerLayout';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { getProductImageUrl } from '@/utils/getProductImageUrl';
 import { productService } from '@/services/product.api';
-import { PRODUCT_COLORS, PRODUCT_SIZES } from '@/constants/productOptions';
+import { PRODUCT_COLORS, PRODUCT_SIZES, getProductUnit } from '@/constants/productOptions';
 import type { Product } from '@/types/product.type';
 import { lo } from '@/lib/lao';
 
@@ -145,6 +145,7 @@ export default function ProductDetailPage() {
   const name = product.pro_name ?? lo.common.product;
   const price = parsePrice(product.pro_price);
   const inStock = product.pro_qty > 0;
+  const unit = getProductUnit(product.category?.cate_name);
 
   const handleAdd = (buyNow = false) => {
     if (PRODUCT_SIZES.length > 1 && !size) {
@@ -198,7 +199,7 @@ export default function ProductDetailPage() {
             <p
               className={`mt-3 text-sm font-semibold ${inStock ? 'text-green-600' : 'text-destructive'}`}
             >
-              {inStock ? lo.product.inStock(product.pro_qty) : lo.product.outOfStock}
+              {inStock ? lo.product.inStock(product.pro_qty, unit) : lo.product.outOfStock}
             </p>
             {product.pro_detail && (
               <p className="mt-6 text-muted-foreground">{product.pro_detail}</p>

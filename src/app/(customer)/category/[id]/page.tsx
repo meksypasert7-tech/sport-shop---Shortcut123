@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -11,6 +12,7 @@ import { productService } from '@/services/product.api';
 import type { Category } from '@/types/category.type';
 import { getCategoryLabel } from '@/types/category.type';
 import type { Product } from '@/types/product.type';
+import { getCategoryImageUrl } from '@/utils/getProductImageUrl';
 import { lo } from '@/lib/lao';
 
 export default function CategoryPage() {
@@ -86,12 +88,23 @@ export default function CategoryPage() {
   }
 
   const label = getCategoryLabel(category);
+  const imageUrl = getCategoryImageUrl(category.cate_image);
 
   return (
     <CustomerLayout>
       <section className="bg-primary py-16 text-primary-foreground">
         <div className="mx-auto flex max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
-          <span className="font-display text-7xl opacity-40">{label.charAt(0)}</span>
+          {imageUrl ? (
+            <Image
+              src={imageUrl}
+              alt={label}
+              width={80}
+              height={80}
+              className="h-20 w-20 object-cover border border-primary-foreground/20"
+            />
+          ) : (
+            <span className="font-display text-7xl opacity-40">{label.charAt(0)}</span>
+          )}
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-accent-brand">{lo.category.label}</p>
             <h1 className="mt-1 font-display text-5xl md:text-6xl">{label.toUpperCase()}</h1>

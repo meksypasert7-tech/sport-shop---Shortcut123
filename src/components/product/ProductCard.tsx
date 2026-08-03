@@ -10,6 +10,7 @@ import { addToCart } from '@/redux/slices/cartSlice';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { getProductImageUrl } from '@/utils/getProductImageUrl';
 import type { Product } from '@/types/product.type';
+import { getProductUnit } from '@/constants/productOptions';
 import { lo } from '@/lib/lao';
 
 function parsePrice(price?: string) {
@@ -45,6 +46,7 @@ export function ProductCard({ product }: { product: Product }) {
   const name = product.pro_name ?? lo.common.product;
   const price = parsePrice(product.pro_price);
   const inStock = product.pro_qty > 0;
+  const unit = getProductUnit(product.category?.cate_name);
   const productHref =
     typeof product.pro_id === 'number' && product.pro_id > 0
       ? `/product/${product.pro_id}`
@@ -81,7 +83,7 @@ export function ProductCard({ product }: { product: Product }) {
         <div className="mt-3 flex items-end justify-between">
           <span className="text-lg font-bold text-accent-brand">{formatCurrency(price)}</span>
           <span className={`text-xs ${inStock ? 'text-green-600' : 'text-destructive'}`}>
-            {inStock ? lo.product.inStockShort(product.pro_qty) : lo.product.outOfStock}
+            {inStock ? lo.product.inStockShort(product.pro_qty, unit) : lo.product.outOfStock}
           </span>
         </div>
         <div className="mt-3 flex gap-2">

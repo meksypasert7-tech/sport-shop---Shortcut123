@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -9,6 +10,7 @@ import { productService } from '@/services/product.api';
 import type { Category } from '@/types/category.type';
 import { getCategoryHref, getCategoryLabel } from '@/types/category.type';
 import type { Product } from '@/types/product.type';
+import { getCategoryImageUrl } from '@/utils/getProductImageUrl';
 import { lo } from '@/lib/lao';
 
 function countProductsByCategory(products: Product[], cateId: number) {
@@ -69,20 +71,37 @@ export default function CategoriesPage() {
 
               const label = getCategoryLabel(c);
               const count = countProductsByCategory(products, c.cate_id);
+              const imageUrl = getCategoryImageUrl(c.cate_image);
 
               return (
                 <Link
                   key={c.cate_id}
                   href={href}
-                  className="group flex aspect-square flex-col items-center justify-center border border-border bg-linear-to-br from-secondary to-muted transition-all hover:border-accent-brand hover:shadow-bold"
+                  className="group relative flex aspect-square flex-col items-center justify-center overflow-hidden border border-border bg-linear-to-br from-secondary to-muted transition-all hover:border-accent-brand hover:shadow-bold"
                 >
-                  <span className="font-display text-6xl opacity-30 group-hover:scale-110 transition-transform">
-                    {label.charAt(0)}
-                  </span>
-                  <h3 className="mt-3 px-2 text-center font-display text-xl">{label}</h3>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {lo.shop.products(count)}
-                  </p>
+                  {imageUrl ? (
+                    <Image
+                      src={imageUrl}
+                      alt={label}
+                      fill
+                      sizes="(max-width: 768px) 50vw, 25vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-110"
+                    />
+                  ) : (
+                    <span className="font-display text-6xl opacity-30 group-hover:scale-110 transition-transform">
+                      {label.charAt(0)}
+                    </span>
+                  )}
+                  <div
+                    className={`relative z-10 mt-3 px-2 text-center ${
+                      imageUrl ? 'bg-background/80 px-3 py-1' : ''
+                    }`}
+                  >
+                    <h3 className="font-display text-xl">{label}</h3>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {lo.shop.products(count)}
+                    </p>
+                  </div>
                 </Link>
               );
             })}
