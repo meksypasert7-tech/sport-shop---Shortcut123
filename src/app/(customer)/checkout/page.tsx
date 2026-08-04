@@ -28,15 +28,20 @@ import {
 } from '@/types/order.type';
 import type { Product } from '@/types/product.type';
 import { FormNumberField } from '@/components/forms/FormNumberField';
+import CheckoutForm from '@/components/forms/CheckoutForm';
 import { lo, statusLabel } from '@/lib/lao';
 
 const schema = z.object({
   fullName: z.string().trim().min(2, lo.common.required).max(100),
   email: z.string().trim().email().max(255),
   tel: z.string().trim().min(8, lo.common.required).max(20),
-  address: z.string().trim().min(5, lo.common.required).max(255),
+  carrier: z.enum(['hal', 'anousith']),
+  provinceId: z.string().trim().min(1, lo.common.required),
+  branchId: z.string().trim().min(1, lo.common.required),
+  addressDetail: z.string().trim().min(5, lo.common.required).max(255),
+  address: z.string().trim().min(5, lo.common.required).max(500),
   city: z.string().trim().min(2).max(100),
-  postalCode: z.string().trim().min(4).max(10),
+  postalCode: z.string().trim().max(10).optional().or(z.literal('')),
   payment: z.literal('QR'),
 });
 
@@ -166,6 +171,8 @@ export default function CheckoutPage() {
     register,
     control,
     handleSubmit,
+    setValue,
+    watch,
     formState: { errors },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -174,6 +181,10 @@ export default function CheckoutPage() {
       fullName: session ? getDisplayName(session) : '',
       email: session?.customer.Email ?? '',
       tel: session?.customer.Tel ?? '',
+      carrier: 'hal',
+      provinceId: '',
+      branchId: '',
+      addressDetail: session?.customer.address ?? '',
       address: session?.customer.address ?? '',
       city: '',
       postalCode: '',
@@ -455,29 +466,13 @@ export default function CheckoutPage() {
                 />
               </div>
             </section>
-            <section className="border border-border p-6">
-              <h2 className="mb-4 font-display text-xl">{lo.checkout.shippingAddress}</h2>
-              <div className="grid gap-4">
-                <Field label={lo.common.address} error={errors.address?.message} {...register('address')} />
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label={lo.checkout.city} error={errors.city?.message} {...register('city')} />
-                  <Controller
-                    name="postalCode"
-                    control={control}
-                    render={({ field }) => (
-                      <FormNumberField
-                        label={lo.checkout.postalCode}
-                        mode="digits"
-                        value={field.value}
-                        onValueChange={field.onChange}
-                        error={errors.postalCode?.message}
-                        maxLength={10}
-                      />
-                    )}
-                  />
-                </div>
-              </div>
-            </section>
+            <CheckoutForm
+              control={control}
+              register={register}
+              setValue={setValue}
+              watch={watch}
+              errors={errors}
+            />
             <section className="border border-border p-6">
               <h2 className="mb-4 font-display text-xl">{lo.checkout.paymentMethod}</h2>
               <div className="space-y-4">
