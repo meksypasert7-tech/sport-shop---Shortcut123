@@ -51,7 +51,7 @@ export default function CartPage() {
   const [fetchFailed, setFetchFailed] = useState(false);
 
   const loadingProducts = cart.length > 0 && products.length === 0 && !fetchFailed;
-
+//ดึงสินค้าทั้งหมด
   useEffect(() => {
     let cancelled = false;
 

@@ -109,16 +109,16 @@ export const lo = {
     body: 'ໜ້າທີ່ທ່ານຊອກຫາບໍ່ມີຢູ່ ຫຼື ຖືກຍ້າຍແລ້ວ.',
   },
   home: {
-    badge: 'ລະດູໃໝ່ · 2026',
+    badge: 'ລະດູໃໝ່ · 2026 - 2027',
     headline1: 'ເຮັດໃຫ້',
     headline2: 'ຫຼາຍຂຶ້ນ.',
     heroBody:
       'ອຸປະກອນກິລາສຳລັບນັກກິລາທີ່ບໍ່ຍອມຫຍຸດ. ຝຶກຫນັກ, ວິ่งໄວ, ເລ່ນດີ.',
     shopNow: 'ຊື້ເລີຍ',
     explore: 'ສຳຫຼວດ',
-    athleteAlt: 'ນັກກິລາກຳລັງວິ่ง',
+    athleteAlt: 'ນັກກິລາກຳລັງວແລ່ນ',
     freeShipping: 'ຈັດສົ່ງຟຣີ',
-    freeShippingSub: 'ສັ່ງຊື້ເກີນ 5,000 KIP',
+    freeShippingSub: 'ສັ່ງຊື້ເກີນ 5,000 ກີບ',
     authentic: 'ສິນຄ້າແທ້ 100%',
     authenticSub: 'ຮັບປະກັນຂອງແທ້',
     easyReturns: 'ຄືນສິນຄ້າງ່າຍ',
@@ -162,7 +162,7 @@ export const lo = {
     brand: 'ແບຣນດ໌',
     allBrands: 'ທຸກແບຣນດ໌',
     maxPrice: (n: number) =>
-      `ລາຄາສູງສຸດ: ${new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(n)} KIP`,
+      `ລາຄາສູງສຸດ: ${new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(n)} ກີບ`,
     resetFilters: 'ລີເຊັດຕົວກອງ',
     sortFeatured: 'ແນະນຳ',
     sortPriceLow: 'ລາຄາ: ຕ່ຳ → ສູງ',
@@ -264,8 +264,8 @@ export const lo = {
     paymentMethod: 'ວິທີຊຳລະ',
     orderSummary: 'ສະຫຼຸບຄຳສັ່ງຊື້',
     fullName: 'ຊື່ເຕັມ',
-    city: 'ເມືອງ',
-    postalCode: 'ລະຫັດໄປສະນີ',
+    // city: 'ເມືອງ',
+    // postalCode: 'ລະຫັດໄປສະນີ',
     qrMethod: 'ຊຳລະ QR',
     qrMethodHint: 'ສະແກນ QR ເພື່ອຊຳລະທັນທີຜ່ານ LAO QR / LAPNet',
     qrHelp:
@@ -420,7 +420,7 @@ export const lo = {
     categoryDeleted: 'ລຶບປະເພດສຳເລັດ',
     editBrand: 'ແກ້ໄຂແບຣນດ໌',
     addBrand: 'ເພີ່ມແບຣນດ໌',
-    tagline: 'ຄຳຂວັນ',
+    tagline: 'ລາຍລະອຽດ',
     country: 'ປະເທດ',
     logo: 'ໂລໂກ້',
     logoPreview: 'ຕົວຢ່າງໂລໂກ້',
@@ -439,6 +439,8 @@ export const lo = {
     noCustomers: 'ບໍ່ພົບລູກຄ້າ.',
     customerDetail: 'ລາຍລະອຽດລູກຄ້າ',
     selectCustomer: 'ເລືອກລູກຄ້າເພື່ອເບິ່ງລາຍລະອຽດ.',
+    deleteCustomer: 'ລຶບລູກຄ້າ',
+    customerDeleted: 'ລຶບລູກຄ້າສຳເລັດ',
     joined: 'ເຂົ້າຮ່ວມ',
     totalOrdersLabel: 'ຄຳສັ່ງຊື້ທັງໝົດ:',
     totalSpent: 'ຍອດໃຊ້ຈ່າຍທັງໝົດ:',
@@ -510,6 +512,7 @@ export const lo = {
     failedDeleteSupplier: 'ລຶບຜູ້ສະໜອງບໍ່ສຳເລັດ',
     failedSaveUser: 'ບັນທຶກຜູ້ໃຊ້ບໍ່ສຳເລັດ',
     failedDeleteUser: 'ລຶບຜູ້ໃຊ້ບໍ່ສຳເລັດ',
+    failedDeleteCustomer: 'ລຶບລູກຄ້າບໍ່ສຳເລັດ',
     failedImportStock: 'ນຳເຂົ້າສິນຄ້າບໍ່ສຳເລັດ',
     failedDeleteImport: 'ລຶບບັນທຶກການນຳເຂົ້າບໍ່ສຳເລັດ',
     failedSendMessage: 'ສົ່ງຂໍ້ຄວາມບໍ່ສຳເລັດ',
@@ -522,7 +525,7 @@ export const lo = {
   meta: {
     title: 'SportShop — ອຸປະກອນກິລາຄຸນນະພາບ',
     description:
-      'ອຸປະກອນກິລາແທ້ຈາກ Nike, Adidas, Puma ແລະ ອື່ນໆ. ຮອງເທົ້າ, ເສື້ອຜ້າກິລາ ແລະ ອຸປະກອນອอกกำลัง.',
+      'ອຸປະກອນກິລາແທ້ຈາກ Nike, Adidas, Puma ແລະ ອື່ນໆ. ຮອງເທົ້າ, ເສື້ອຜ້າກິລາ ແລະ ອຸປະກອນອອກກຳລັງ.',
   },
 } as const;
 

@@ -13,7 +13,7 @@ export default function BrandsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
+//ຍິງapi
   useEffect(() => {
     let cancelled = false;
 
@@ -37,7 +37,7 @@ export default function BrandsPage() {
       cancelled = true;
     };
   }, []);
-
+//เมื่อ products เปลี่ยน → คำนวณแบรนด์ใหม่
   const { brands, productCountByBrand } = useMemo(() => {
     const brandMap = new Map<number, Brand>();
     const counts = new Map<number, number>();
@@ -55,7 +55,7 @@ export default function BrandsPage() {
       productCountByBrand: counts,
     };
   }, [products]);
-
+//โชว์ข้อความโหลด
   if (loading) {
     return (
       <CustomerLayout>
@@ -63,7 +63,7 @@ export default function BrandsPage() {
       </CustomerLayout>
     );
   }
-
+//โชว์ข้อความ error
   if (error) {
     return (
       <CustomerLayout>
@@ -71,7 +71,7 @@ export default function BrandsPage() {
       </CustomerLayout>
     );
   }
-
+//แสดงผลลัพธ์
   return (
     <CustomerLayout>
       <div className="bg-primary py-12 text-primary-foreground">
@@ -79,6 +79,7 @@ export default function BrandsPage() {
           <h1 className="font-display text-5xl">{lo.brandPage.title}</h1>
         </div>
       </div>
+
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-12 sm:px-6 md:grid-cols-3 lg:px-8">
         {brands.length === 0 ? (
           <div className="col-span-full py-12 text-center text-muted-foreground">

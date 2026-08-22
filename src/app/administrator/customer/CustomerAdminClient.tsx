@@ -1,13 +1,14 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Search, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAppDispatch } from '@/hooks/useAppDispatch';
 import { useAppSelector } from '@/hooks/useAppSelector';
 import { setItems } from '@/redux/slices/customerSlice';
 import { customerService } from '@/services/customer.api';
 import { orderService } from '@/services/order.api';
+import type { Customer } from '@/types/customer.type';
 import { buildOrderStatsByCustomer, type Order } from '@/types/order.type';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { lo, statusLabel } from '@/lib/lao';
@@ -37,6 +38,7 @@ export default function CustomerAdminClient() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<number | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -67,6 +69,23 @@ export default function CustomerAdminClient() {
   const filtered = customers.filter((c) => matchCustomer(c, search.toLowerCase()));
   const detail = customers.find((c) => c.cus_id === selected);
   const detailStats = detail ? orderStats.get(detail.cus_id) : undefined;
+
+  const handleDelete = async (customer: Customer) => {
+    if (!confirm(lo.admin.deleteConfirm(customer.cus_name || lo.admin.customers))) return;
+
+    setDeletingId(customer.cus_id);
+    try {
+      await customerService.delete(customer.cus_id);
+      dispatch(setItems(customers.filter((c) => c.cus_id !== customer.cus_id)));
+      if (selected === customer.cus_id) setSelected(null);
+      toast.success(lo.admin.customerDeleted);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : lo.toast.failedDeleteCustomer;
+      toast.error(message);
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   return (
     <div className="p-8 space-y-6">
@@ -171,7 +190,7 @@ export default function CustomerAdminClient() {
                 <span className="text-muted-foreground">{lo.admin.updated} </span>
                 {new Date(detail.updatedAt).toLocaleDateString()}
               </div>
-              <div className="pt-3 border-t border-border mt-3 space-y-1">
+              <div className="pt-3 border-t border-border mt-3 space-y-3">
                 <div>
                   <span className="text-muted-foreground">{lo.admin.totalOrdersLabel} </span>
                   <span className="font-semibold">{detailStats?.count ?? 0}</span>
@@ -182,6 +201,15 @@ export default function CustomerAdminClient() {
                     {formatCurrency(detailStats?.total ?? 0)}
                   </span>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => void handleDelete(detail)}
+                  disabled={deletingId === detail.cus_id}
+                  className="flex items-center gap-2 border border-destructive px-3 py-2 text-sm font-semibold text-destructive hover:bg-destructive hover:text-destructive-foreground disabled:opacity-50"
+                >
+                  <Trash2 className="h-4 w-4" />
+                  {deletingId === detail.cus_id ? lo.common.loading : lo.admin.deleteCustomer}
+                </button>
               </div>
             </div>
           )}
